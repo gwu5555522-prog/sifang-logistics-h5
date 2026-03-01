@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>名称显示统一性测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1890ff;
+            border-bottom: 2px solid #1890ff;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #333;
+            margin-top: 30px;
+        }
+        .test-case {
+            background: #fafafa;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border-left: 4px solid #52c41a;
+        }
+        .test-case.fail {
+            border-left-color: #f5222d;
+        }
+        .phone {
+            font-weight: bold;
+            color: #1890ff;
+        }
+        .name {
+            color: #52c41a;
+            font-weight: bold;
+        }
+        .expected {
+            color: #666;
+            font-size: 14px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #e8e8e8;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background: #fafafa;
+            font-weight: 600;
+        }
+        .status-ok {
+            color: #52c41a;
+        }
+        .status-fail {
+            color: #f5222d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 名称显示统一性测试</h1>
+        
+        <h2>测试需求</h2>
+        <div class="test-case">
+            <p><strong>1. 吴小波（13317526999）的推荐人应该显示"毛秀全"</strong></p>
+            <p class="expected">在货主资产页面，吴小波的推荐人列应该显示"毛秀全"</p>
+        </div>
+        
+        <div class="test-case">
+            <p><strong>2. "自拓"应该显示"张一凡"</strong></p>
+            <p class="expected">当推荐人是调度员自己时，应该显示调度员的备注名"张一凡"</p>
+        </div>
+        
+        <div class="test-case">
+            <p><strong>3. 18689223224 在所有地方都显示"张一凡"（调度员备注）</strong></p>
+            <p class="expected">在货主列表、推荐人列表、调度员列表等所有地方都应该显示"张一凡"</p>
+        </div>
+        
+        <div class="test-case">
+            <p><strong>4. 13297636665 在所有地方都显示货主备注名</strong></p>
+            <p class="expected">在所有地方都应该显示该手机号对应的货主备注名</p>
+        </div>
+        
+        <h2>统一名称映射规则</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>手机号</th>
+                    <th>类型</th>
+                    <th>显示规则</th>
+                    <th>预期显示</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="phone">18689223224</td>
+                    <td>调度员/推荐人</td>
+                    <td>特殊映射：固定显示"张一凡"</td>
+                    <td class="name">张一凡</td>
+                </tr>
+                <tr>
+                    <td class="phone">13297636665</td>
+                    <td>货主/推荐人</td>
+                    <td>特殊映射：使用货主备注名</td>
+                    <td class="name">毛秀全（或其他货主备注）</td>
+                </tr>
+                <tr>
+                    <td class="phone">13317526999</td>
+                    <td>货主</td>
+                    <td>推荐人显示：查找推荐人备注</td>
+                    <td class="name">吴小波（货主）→ 推荐人：毛秀全</td>
+                </tr>
+                <tr>
+                    <td>其他手机号</td>
+                    <td>货主</td>
+                    <td>优先：货主备注 > 昵称 > 空</td>
+                    <td>根据数据显示</td>
+                </tr>
+                <tr>
+                    <td>其他手机号</td>
+                    <td>推荐人</td>
+                    <td>优先：推荐人备注 > 货主备注 > 昵称 > 空</td>
+                    <td>根据数据显示</td>
+                </tr>
+                <tr>
+                    <td>其他手机号</td>
+                    <td>调度员</td>
+                    <td>优先：调度员备注 > 昵称 > 空</td>
+                    <td>根据数据显示</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h2>实现方式</h2>
+        <div class="test-case">
+            <p><strong>统一名称显示函数：window.getUnifiedDisplayName(phone, type, data)</strong></p>
+            <ul>
+                <li>参数1：phone - 手机号</li>
+                <li>参数2：type - 类型（'shipper', 'driver', 'dispatcher'）</li>
+                <li>参数3：data - 数据对象（可选）</li>
+            </ul>
+            <p>该函数已在 admin.html 中实现，所有渲染函数都调用此函数获取显示名称。</p>
+        </div>
+        
+        <h2>修改的文件</h2>
+        <ul>
+            <li>✅ admin.html - 添加 getUnifiedDisplayName 函数</li>
+            <li>✅ admin.html - 修改 renderShippers 函数</li>
+            <li>✅ admin.html - 修改 renderDrivers 函数</li>
+            <li>✅ admin.html - 修改 renderDispatcherShippers 函数</li>
+            <li>✅ admin.html - 修改 renderDispatcherDrivers 函数</li>
+            <li>✅ admin.html - 修改 renderDispatchers 函数</li>
+            <li>✅ referrer-drawer.js - 修改推荐人详情抽屉</li>
+            <li>✅ shipper-orders-drawer.js - 修改货主订单抽屉</li>
+        </ul>
+        
+        <h2>测试步骤</h2>
+        <ol>
+            <li>打开管理后台页面</li>
+            <li>查看"货主资源"页面，找到吴小波（13317526999），检查推荐人列是否显示"毛秀全"</li>
+            <li>查看"运力合伙人"页面，找到 18689223224，检查是否显示"张一凡"</li>
+            <li>查看"运力合伙人"页面，找到 13297636665，检查是否显示货主备注名</li>
+            <li>点击推荐人详情，检查抽屉中的名称显示是否一致</li>
+            <li>点击货主详情，检查抽屉中的名称显示是否一致</li>
+        </ol>
+        
+        <div style="margin-top: 40px; padding: 20px; background: #e6f7ff; border-radius: 6px; border: 1px solid #91d5ff;">
+            <h3 style="margin-top: 0; color: #1890ff;">💡 提示</h3>
+            <p>如果发现名称显示不一致，请检查：</p>
+            <ul>
+                <li>浏览器缓存是否已清除</li>
+                <li>页面是否已刷新</li>
+                <li>后端数据是否正确返回</li>
+                <li>控制台是否有错误信息</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
+
+
+

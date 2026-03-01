@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>测试推荐人数据</title>
+</head>
+<body>
+    <h1>推荐人数据测试</h1>
+    <button onclick="testData()">加载数据</button>
+    <pre id="output"></pre>
+
+    <script>
+        async function testData() {
+            const output = document.getElementById('output');
+            output.textContent = '加载中...';
+            
+            try {
+                // 1. 加载 dashboard 数据
+                const dashRes = await fetch('/api/admin/dashboard');
+                const dashData = await dashRes.json();
+                
+                output.textContent = '=== Dashboard 数据 ===\n\n';
+                output.textContent += '推荐人总数: ' + dashData.drivers.length + '\n\n';
+                
+                // 2. 查找 19986597909
+                const target = dashData.drivers.find(d => d.phone === '19986597909');
+                
+                if (target) {
+                    output.textContent += '✅ 找到推荐人 19986597909:\n';
+                    output.textContent += JSON.stringify(target, null, 2) + '\n\n';
+                } else {
+                    output.textContent += '❌ 未找到推荐人 19986597909\n\n';
+                }
+                
+                // 3. 显示所有推荐人
+                output.textContent += '=== 所有推荐人 ===\n\n';
+                dashData.drivers.forEach((d, i) => {
+                    output.textContent += `${i + 1}. ${d.phone} - 货主数: ${d.shipperCount || 0}\n`;
+                });
+                
+            } catch (error) {
+                output.textContent = '错误: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
